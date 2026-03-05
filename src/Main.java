@@ -1,6 +1,5 @@
- public class UseCase1HotelBookingApp {
-
+public class  {
     public static void main(String[] args) {
 
-
-}}
+    }
+}
