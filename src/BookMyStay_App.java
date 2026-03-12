@@ -1,60 +1,50 @@
 import java.util.*;
 
-public class BookMyStay_App { public static void validateBooking(String guestName, String roomType, roominventory inventory)
-        throws InvalidBookingException {
+public class BookMyStay_App {
+    public static void main(String[] args) { System.out.println("Booking Cancellation and Inventory Rollback\n");
 
-    if (guestName == null || guestName.isEmpty()) {
-        throw new InvalidBookingException("Guest name cannot be empty.");
-    }
+        // Inventory storage
+        HashMap<String, Integer> inventory = new HashMap<>();
 
-    int available = inventory.getAvailability(roomType);
+        inventory.put("Single", 4);
+        inventory.put("Double", 3);
+        inventory.put("Suite", 2);
 
-    if (available == 0) {
-        throw new InvalidBookingException("Invalid or unavailable room type: " + roomType);
-    }
+        // Stack for rollback
+        Stack<String> releasedRooms = new Stack<>();
 
-    if (available < 0) {
-        throw new InvalidBookingException("Inventory state invalid for room type: " + roomType);
-    }
-}
+        // Simulated confirmed reservation
+        String reservationId = "Single-1";
+        String roomType = "Single";
 
-    public static void main(String[] args) { System.out.println("Booking Validation and Error Handling\n");
+        System.out.println("Confirmed Reservation: " + reservationId);
 
-        roominventory inventory = new roominventory();
+        // Guest requests cancellation
+        System.out.println("Cancelling reservation: " + reservationId);
 
-        inventory.registerRoomType("Single", 5);
-        inventory.registerRoomType("Double", 3);
-        inventory.registerRoomType("Suite", 2);
+        // Validation
+        if (reservationId != null) {
 
-        try {
+            // Record released room
+            releasedRooms.push(reservationId);
 
-            String guestName = "Abhi";
-            String roomType = "Single";
+            // Restore inventory
+            int available = inventory.get(roomType);
+            inventory.put(roomType, available + 1);
 
-            validateBooking(guestName, roomType, inventory);
+            System.out.println("Reservation cancelled successfully.");
+            System.out.println("Inventory restored for room type: " + roomType);
 
-            System.out.println("Booking request is valid for Guest: " +
-                    guestName + ", Room Type: " + roomType);
+        } else {
 
-        } catch (InvalidBookingException e) {
-
-            System.out.println("Booking failed: " + e.getMessage());
+            System.out.println("Cancellation failed. Reservation does not exist.");
         }
 
-        // Example invalid case
-        try {
+        // Show rollback stack
+        System.out.println("\nReleased Room IDs (Rollback Stack):");
 
-            String guestName = "Subha";
-            String roomType = "Deluxe"; // invalid room type
-
-            validateBooking(guestName, roomType, inventory);
-
-            System.out.println("Booking request is valid for Guest: " +
-                    guestName + ", Room Type: " + roomType);
-
-        } catch (InvalidBookingException e) {
-
-            System.out.println("Booking failed: " + e.getMessage());
+        while (!releasedRooms.isEmpty()) {
+            System.out.println(releasedRooms.pop());
         }
     }
 }
